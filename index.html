@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071b2b"><title>BX BALL — River Run</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b2b;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}.hud{position:fixed;inset:0;pointer-events:none;color:white}.top{display:flex;justify-content:space-between;align-items:flex-start;padding:env(safe-area-inset-top,12px) 14px 0;gap:10px}.brand{font-weight:1000;letter-spacing:2px;font-size:clamp(19px,5vw,27px);text-shadow:0 3px 12px #000}.brand span{color:#62e6ff}.stats{display:flex;gap:8px}.pill{background:#061725bb;border:1px solid #ffffff30;border-radius:14px;padding:7px 11px;min-width:70px;text-align:center;backdrop-filter:blur(8px)}.pill small{display:block;color:#9ec6d6;font-size:10px;letter-spacing:1px}.pill b{font-size:16px}.progress{position:absolute;top:67px;left:14px;right:14px;height:5px;background:#ffffff30;border-radius:9px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#36d8ff,#9cff9a);border-radius:9px}.center{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);text-align:center;width:min(90%,440px);pointer-events:auto}.panel{background:#061725dc;border:1px solid #ffffff30;border-radius:22px;padding:24px;box-shadow:0 20px 70px #0008;backdrop-filter:blur(12px)}h1{font-size:clamp(32px,9vw,54px);margin:0;letter-spacing:3px}h1 span{color:#58e2ff}.sub{color:#b5d6e3;margin:8px 0 20px}.btn{border:0;border-radius:14px;padding:13px 24px;background:linear-gradient(135deg,#35d8ff,#24a9ce);color:#03202d;font-size:16px;font-weight:900;letter-spacing:1px;box-shadow:0 7px 25px #21c7ee55}.btn:active{transform:scale(.97)}.hint{font-size:12px;color:#b5d6e3;margin-top:14px;line-height:1.6}.controls{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}.pad{display:flex;gap:10px}.control{pointer-events:auto;width:58px;height:58px;border-radius:18px;border:1px solid #ffffff55;background:#061725aa;color:white;font-size:25px;font-weight:800;backdrop-filter:blur(8px);touch-action:none}.jump{width:78px;height:78px;border-radius:50%;background:linear-gradient(145deg,#ffe66b,#ff9d35);color:#422500;border:3px solid #fff9;font-size:13px;font-weight:1000;letter-spacing:1px}.pause{pointer-events:auto;position:absolute;right:14px;top:104px;border:1px solid #ffffff50;background:#061725aa;color:white;border-radius:12px;padding:9px 13px}.toast{position:absolute;top:86px;left:50%;transform:translateX(-50%);font-size:12px;color:#d9f6ff;background:#06172599;padding:7px 12px;border-radius:20px;white-space:nowrap}.hidden{display:none!important}@media(orientation:landscape){.progress{top:60px}.controls{padding:0 28px}.center{top:50%}.top{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body><div id="game"></div>
+<div class="hud">
+ <div class="top"><div class="brand">BX <span>BALL</span></div><div class="stats"><div class="pill"><small>SCORE</small><b id="score">0000</b></div><div class="pill"><small>DISTANCE</small><b id="distance">0 m</b></div></div></div>
+ <div class="progress"><i id="bar"></i></div><button class="pause hidden" id="pause">Ⅱ</button>
+ <div class="toast" id="toast">Drag left/right to steer • Swipe up or tap JUMP</div>
+ <div class="center" id="start"><div class="panel"><h1>BX <span>BALL</span></h1><div class="sub">RIVER RUN · 3D BALL ADVENTURE</div><button class="btn" id="play">▶ PLAY NOW</button><div class="hint">Dodge obstacles • Jump gaps • Reach the finish<br>Keyboard: ← → / A D · Jump: SPACE / ↑</div></div></div>
+ <div class="center hidden" id="over"><div class="panel"><h1 id="overTitle">RUN OVER</h1><div class="sub" id="result">Your score: 0</div><button class="btn" id="again">↻ PLAY AGAIN</button></div></div>
+ <div class="controls hidden" id="controls"><div class="pad"><button class="control" id="left">‹</button><button class="control" id="right">›</button></div><button class="control jump" id="jump">JUMP</button></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x86d7e8);scene.fog=new THREE.Fog(0x86d7e8,24,100);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,5.4,11);camera.lookAt(0,1,-5);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9f7ff,0x39704a,2));const sun=new THREE.DirectionalLight(0xfff1c9,2.6);sun.position.set(-6,12,7);sun.castShadow=true;scene.add(sun);
+const mat=(c,r=.65,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const green=mat(0x238c54),edge=mat(0x174b3a),water=mat(0x269bb8,.3),gold=mat(0xffca48,.35,.2),red=mat(0xf05a49),wood=mat(0x80502d),white=mat(0xf2f5ed);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),green);ground.rotation.x=-Math.PI/2;ground.position.y=-.55;ground.position.z=-45;ground.receiveShadow=true;scene.add(ground);
+const road=new THREE.Mesh(new THREE.BoxGeometry(7,.45,150),mat(0x3c4850));road.position.set(0,-.05,-62);road.receiveShadow=true;scene.add(road);
+for(const x of [-3.8,3.8]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.28,.55,150),gold);rail.position.set(x,.25,-62);scene.add(rail)}
+// River strips and tropical banks
+for(const x of [-12,12]){const river=new THREE.Mesh(new THREE.PlaneGeometry(8,180),water);river.rotation.x=-Math.PI/2;river.position.set(x,-.35,-65);scene.add(river)}
+for(let i=0;i<34;i++){for(const side of [-1,1]){let z=-i*5-3;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1.5,7),wood);trunk.position.set(side*(6.2+Math.random()*3),.35,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(.8+Math.random()*.35,8,7),green);crown.scale.set(1.2,.8,1);crown.position.set(trunk.position.x,1.35,z);scene.add(crown)}}
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.55,32,24),mat(0x20c8f5,.22,.45));ball.castShadow=true;ball.position.set(0,.55,3);scene.add(ball);
+const stripe=new THREE.Mesh(new THREE.TorusGeometry(.555,.035,8,48),white);stripe.rotation.x=Math.PI/2;ball.add(stripe);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(.48,24),new THREE.MeshBasicMaterial({color:0x06252b,transparent:true,opacity:.28}));shadow.rotation.x=-Math.PI/2;shadow.position.set(0,-.29,3);scene.add(shadow);
+const obstacles=[];function addObstacle(type,x,z){let obj;if(type==='block'){obj=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.1,1),red);obj.position.set(x,.55,z)}else if(type==='bar'){obj=new THREE.Group();const bar=new THREE.Mesh(new THREE.BoxGeometry(2.9,.22,.25),gold);bar.castShadow=true;obj.add(bar);obj.position.set(x,.85,z);obj.userData.spin=true}else{obj=new THREE.Mesh(new THREE.BoxGeometry(1.45,.3,1.1),wood);obj.position.set(x,.1,z);obj.userData.gap=true}obj.castShadow=true;obj.receiveShadow=true;scene.add(obj);obstacles.push(obj)}
+for(let i=0;i<28;i++){const z=-12-i*5.2;const lane=[-2,0,2][Math.floor(Math.random()*3)];addObstacle(i%5===2?'bar':i%7===4?'gap':'block',lane,z);if(i%4===0)addObstacle('block',lane===0?2:0,z-1.5)}
+// decorative distant hills
+for(let i=0;i<15;i++){const h=new THREE.Mesh(new THREE.ConeGeometry(3+Math.random()*3,5+Math.random()*6,7),mat(i%2?0x479b65:0x367f58));h.position.set((i%2?1:-1)*(15+Math.random()*9),1,-i*11-12);scene.add(h)}
+let running=false,paused=false,dead=false,laneX=0,vy=0,onGround=true,score=0,distance=0,speed=13,last=0,swipeStart=null,checkpoint=0;
+const $=s=>document.querySelector(s);const start=$('#start'),over=$('#over'),controls=$('#controls'),pauseBtn=$('#pause');
+function jump(){if(!running||paused||dead)return;if(onGround){vy=8.5;onGround=false}}
+function steer(dir){if(!running||paused)return;laneX=THREE.MathUtils.clamp(laneX+dir*1.25,-2.45,2.45)}
+function begin(){start.classList.add('hidden');over.classList.add('hidden');controls.classList.remove('hidden');pauseBtn.classList.remove('hidden');running=true;paused=false;dead=false;score=0;distance=0;laneX=0;vy=0;ball.position.set(0,.55,3);obstacles.forEach(o=>{o.position.z=-12-Math.random()*135});}
+function finish(){running=false;dead=true;controls.classList.add('hidden');pauseBtn.classList.add('hidden');over.classList.remove('hidden');$('#overTitle').textContent='RUN OVER';$('#result').textContent='Your score: '+score+' · Distance: '+Math.floor(distance)+' m'}
+$('#play').onclick=begin;$('#again').onclick=begin;
+pauseBtn.onclick=()=>{if(!running)return;paused=!paused;pauseBtn.textContent=paused?'▶':'Ⅱ';$('#toast').textContent=paused?'PAUSED':'Drag left/right to steer • Swipe up or tap JUMP';$('#toast').classList.remove('hidden')};
+$('#left').onpointerdown=e=>{e.preventDefault();steer(-1)};$('#right').onpointerdown=e=>{e.preventDefault();steer(1)};$('#jump').onpointerdown=e=>{e.preventDefault();jump()};
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','A','D','w','W'].includes(e.key))e.preventDefault();if(e.repeat)return;if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')steer(-1);if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')steer(1);if(e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W')jump();});
+renderer.domElement.addEventListener('pointerdown',e=>{if(!running||paused)return;swipeStart={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointerup',e=>{if(!swipeStart||swipeStart.id!==e.pointerId)return;const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;if(Math.abs(dy)>42&&dy<0)jump();else if(Math.abs(dx)>18)steer(dx>0?1:-1);swipeStart=null});
+renderer.domElement.addEventListener('pointercancel',()=>swipeStart=null);
+const clock=new THREE.Clock();
+function update(dt){if(!running||paused)return;distance+=speed*dt;score=Math.floor(distance*10);$('#score').textContent=String(score).padStart(4,'0');$('#distance').textContent=Math.floor(distance)+' m';$('#bar').style.width=(distance%500)/5+'%';ball.position.x=THREE.MathUtils.damp(ball.position.x,laneX,9,dt);vy-=19*dt;ball.position.y+=vy*dt;if(ball.position.y<=.55){ball.position.y=.55;vy=0;onGround=true}ball.rotation.x-=speed*dt/0.55;ball.rotation.z=-(ball.position.x-laneX)*.04;shadow.position.x=ball.position.x;shadow.material.opacity=THREE.MathUtils.clamp(1-(ball.position.y-.55)*.22,.08,.28);
+for(const o of obstacles){o.position.z+=speed*dt;if(o.userData.spin)o.rotation.z+=dt*2.2;if(o.position.z>7){o.position.z-=145;const lanes=[-2,0,2];o.position.x=lanes[Math.floor(Math.random()*3)]}if(Math.abs(o.position.z-3)<.78&&Math.abs(o.position.x-ball.position.x)<(o.userData.gap?.85:.88)){if(o.userData.gap){if(ball.position.y<1.1)finish()}else if(ball.position.y<1.42)finish()}}
+camera.position.x=THREE.MathUtils.damp(camera.position.x,ball.position.x*.22,3,dt);camera.lookAt(ball.position.x*.15,1,-4);
+}
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}loop();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
