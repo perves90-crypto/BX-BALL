@@ -22,7 +22,7 @@ const host=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x86d7e8);scene.fog=new THREE.Fog(0x86d7e8,24,100);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,5.4,11);camera.lookAt(0,1,-5);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9f7ff,0x39704a,2));const sun=new THREE.DirectionalLight(0xfff1c9,2.6);sun.position.set(-6,12,7);sun.castShadow=true;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xd9f7ff,0x39704a,2));
 const mat=(c,r=.65,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const grass=mat(0x4b8d3c),field=mat(0x6b9d3c),water=mat(0x4b9da0,.28),brick=mat(0x9b5037),asphalt=mat(0x353b3b),soil=mat(0x795b39),wood=mat(0x80502d),leaf=mat(0x28733c),leaf2=mat(0x4d963e),white=mat(0xf5f0df),yellow=mat(0xf2c94c),busBlue=mat(0x1766a5),busRed=mat(0xd84a32),black=mat(0x171b1b);
 scene.background=new THREE.Color(0x9bd8e7);scene.fog=new THREE.Fog(0x9bd8e7,45,145);
