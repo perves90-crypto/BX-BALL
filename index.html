@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#071b2b"><title>BX BALL — River Run</title>
+<meta name="theme-color" content="#071b2b"><meta name="description" content="BX BALL River Run 3D adventure game"><link rel="manifest" href="./manifest.json"><title>BX BALL — River Run</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b2b;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}.hud{position:fixed;inset:0;pointer-events:none;color:white}.top{display:flex;justify-content:space-between;align-items:flex-start;padding:env(safe-area-inset-top,12px) 14px 0;gap:10px}.brand{font-weight:1000;letter-spacing:2px;font-size:clamp(19px,5vw,27px);text-shadow:0 3px 12px #000}.brand span{color:#62e6ff}.stats{display:flex;gap:8px}.pill{background:#061725bb;border:1px solid #ffffff30;border-radius:14px;padding:7px 11px;min-width:70px;text-align:center;backdrop-filter:blur(8px)}.pill small{display:block;color:#9ec6d6;font-size:10px;letter-spacing:1px}.pill b{font-size:16px}.progress{position:absolute;top:67px;left:14px;right:14px;height:5px;background:#ffffff30;border-radius:9px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#36d8ff,#9cff9a);border-radius:9px}.center{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);text-align:center;width:min(90%,440px);pointer-events:auto}.panel{background:#061725dc;border:1px solid #ffffff30;border-radius:22px;padding:24px;box-shadow:0 20px 70px #0008;backdrop-filter:blur(12px)}h1{font-size:clamp(32px,9vw,54px);margin:0;letter-spacing:3px}h1 span{color:#58e2ff}.sub{color:#b5d6e3;margin:8px 0 20px}.btn{border:0;border-radius:14px;padding:13px 24px;background:linear-gradient(135deg,#35d8ff,#24a9ce);color:#03202d;font-size:16px;font-weight:900;letter-spacing:1px;box-shadow:0 7px 25px #21c7ee55}.btn:active{transform:scale(.97)}.hint{font-size:12px;color:#b5d6e3;margin-top:14px;line-height:1.6}.controls{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}.pad{display:flex;gap:10px}.control{pointer-events:auto;width:58px;height:58px;border-radius:18px;border:1px solid #ffffff55;background:#061725aa;color:white;font-size:25px;font-weight:800;backdrop-filter:blur(8px);touch-action:none}.jump{width:78px;height:78px;border-radius:50%;background:linear-gradient(145deg,#ffe66b,#ff9d35);color:#422500;border:3px solid #fff9;font-size:13px;font-weight:1000;letter-spacing:1px}.pause{pointer-events:auto;position:absolute;right:14px;top:104px;border:1px solid #ffffff50;background:#061725aa;color:white;border-radius:12px;padding:9px 13px}.toast{position:absolute;top:86px;left:50%;transform:translateX(-50%);font-size:12px;color:#d9f6ff;background:#06172599;padding:7px 12px;border-radius:20px;white-space:nowrap}.hidden{display:none!important}@media(orientation:landscape){.progress{top:60px}.controls{padding:0 28px}.center{top:50%}.top{padding-left:24px;padding-right:24px}}
 </style>
@@ -59,4 +59,14 @@ camera.position.x=THREE.MathUtils.damp(camera.position.x,ball.position.x*.22,3,d
 }
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script></body></html>
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('BX BALL offline support ready'))
+      .catch(err => console.warn('Offline setup unavailable:', err));
+  });
+}
+</script>
+</body></html>
