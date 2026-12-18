@@ -1,0 +1,11 @@
+{
+  "name": "BX BALL — River Run",
+  "short_name": "BX BALL",
+  "description": "A 3D river-run ball adventure game.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071b2b",
+  "theme_color": "#071b2b"
+}
