@@ -24,20 +24,55 @@ const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camer
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9f7ff,0x39704a,2));const sun=new THREE.DirectionalLight(0xfff1c9,2.6);sun.position.set(-6,12,7);sun.castShadow=true;scene.add(sun);
 const mat=(c,r=.65,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const green=mat(0x238c54),edge=mat(0x174b3a),water=mat(0x269bb8,.3),gold=mat(0xffca48,.35,.2),red=mat(0xf05a49),wood=mat(0x80502d),white=mat(0xf2f5ed);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),green);ground.rotation.x=-Math.PI/2;ground.position.y=-.55;ground.position.z=-45;ground.receiveShadow=true;scene.add(ground);
-const road=new THREE.Mesh(new THREE.BoxGeometry(7,.45,150),mat(0x3c4850));road.position.set(0,-.05,-62);road.receiveShadow=true;scene.add(road);
-for(const x of [-3.8,3.8]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.28,.55,150),gold);rail.position.set(x,.25,-62);scene.add(rail)}
-// River strips and tropical banks
-for(const x of [-12,12]){const river=new THREE.Mesh(new THREE.PlaneGeometry(8,180),water);river.rotation.x=-Math.PI/2;river.position.set(x,-.35,-65);scene.add(river)}
-for(let i=0;i<34;i++){for(const side of [-1,1]){let z=-i*5-3;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1.5,7),wood);trunk.position.set(side*(6.2+Math.random()*3),.35,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(.8+Math.random()*.35,8,7),green);crown.scale.set(1.2,.8,1);crown.position.set(trunk.position.x,1.35,z);scene.add(crown)}}
+const grass=mat(0x4b8d3c),field=mat(0x6b9d3c),water=mat(0x4b9da0,.28),brick=mat(0x9b5037),asphalt=mat(0x353b3b),soil=mat(0x795b39),wood=mat(0x80502d),leaf=mat(0x28733c),leaf2=mat(0x4d963e),white=mat(0xf5f0df),yellow=mat(0xf2c94c),busBlue=mat(0x1766a5),busRed=mat(0xd84a32),black=mat(0x171b1b);
+scene.background=new THREE.Color(0x9bd8e7);scene.fog=new THREE.Fog(0x9bd8e7,45,145);
+const hemi=new THREE.HemisphereLight(0xe5f7ff,0x526c35,1.65);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe3b0,2.25);sun.position.set(-10,18,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),grass);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.48,-55);ground.receiveShadow=true;scene.add(ground);
+// Bangladeshi village fields, ponds and a long rural road.
+for(const side of [-1,1]){
+ const paddy=new THREE.Mesh(new THREE.PlaneGeometry(34,180),field);paddy.rotation.x=-Math.PI/2;paddy.position.set(side*23,-.43,-62);scene.add(paddy);
+ const ditch=new THREE.Mesh(new THREE.BoxGeometry(5,.12,180),water);ditch.position.set(side*8.3,-.34,-62);scene.add(ditch);
+ const pond=new THREE.Mesh(new THREE.PlaneGeometry(12,20),water);pond.rotation.x=-Math.PI/2;pond.position.set(side*17,-.4,-30-(side===1?35:0));scene.add(pond);
+}
+// Narrow village road with alternating red-brick and blacktop stretches.
+const roadBase=new THREE.Mesh(new THREE.BoxGeometry(7.3,.42,160),soil);roadBase.position.set(0,-.12,-62);roadBase.receiveShadow=true;scene.add(roadBase);
+const brickCanvas=document.createElement('canvas');brickCanvas.width=512;brickCanvas.height=512;const bx=brickCanvas.getContext('2d');bx.fillStyle='#754535';bx.fillRect(0,0,512,512);
+for(let row=0;row<20;row++){for(let col=0;col<8;col++){const x=col*64+(row%2)*32,y=row*26;bx.fillStyle=['#a85c40','#b56a4b','#934b35','#bd7552'][(row+col)%4];bx.fillRect(x+2,y+2,60,22);bx.strokeStyle='#684437';bx.lineWidth=3;bx.strokeRect(x+2,y+2,60,22)}}
+const brickTex=new THREE.CanvasTexture(brickCanvas);brickTex.wrapS=brickTex.wrapT=THREE.RepeatWrapping;brickTex.repeat.set(1,3);
+const brickMat=new THREE.MeshStandardMaterial({map:brickTex,roughness:.95});
+for(let i=0;i<8;i++){const z=-5-i*20;const m=new THREE.Mesh(new THREE.BoxGeometry(7,.12,19.8),i%2===0?asphalt:brickMat);m.position.set(0,.105,z);m.receiveShadow=true;scene.add(m);if(i%2===1){for(let x=-3.2;x<=3.2;x+=.8){const seam=new THREE.Mesh(new THREE.BoxGeometry(.025,.012,19.5),soil);seam.position.set(x,.17,z);scene.add(seam)}}}
+for(const x of [-3.8,3.8]){const shoulder=new THREE.Mesh(new THREE.BoxGeometry(.35,.25,160),soil);shoulder.position.set(x,-.05,-62);scene.add(shoulder)}
+// Trees, banana plants and simple tin-roof village houses.
+function tree(x,z,kind=0){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,2.1,7),wood);trunk.position.set(x,.55,z);trunk.castShadow=true;scene.add(trunk);if(kind===0){for(let k=0;k<6;k++){const fr=new THREE.Mesh(new THREE.ConeGeometry(.17,2.1,5),leaf);fr.position.set(x+Math.cos(k*Math.PI/3)*.65,1.65,z+Math.sin(k*Math.PI/3)*.65);fr.rotation.z=Math.cos(k*Math.PI/3)*.8;fr.rotation.x=Math.sin(k*Math.PI/3)*.8;scene.add(fr)}}else{const crown=new THREE.Mesh(new THREE.SphereGeometry(1.05,9,8),leaf2);crown.scale.set(1.25,.85,1);crown.position.set(x,1.85,z);scene.add(crown)}}
+function house(x,z){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.8,2.6),mat(0xc6a77b));body.position.y=.65;g.add(body);const roof=new THREE.Mesh(new THREE.ConeGeometry(2.5,1.2,4),mat(0x8a4933));roof.rotation.y=Math.PI/4;roof.position.y=2.15;roof.scale.z=.72;g.add(roof);const door=new THREE.Mesh(new THREE.BoxGeometry(.65,1.2,.08),wood);door.position.set(0,.35,1.34);g.add(door);g.position.set(x,0,z);scene.add(g)}
+for(let i=0;i<30;i++){const z=-i*5.5-7;tree(-6.2-(i%3)*1.1,z,i%3===0?0:1);tree(6.2+(i%2)*1.3,z-2,i%4===0?0:1);if(i%5===1){house(-10,z-4);house(10,z-1)}}
+for(let i=0;i<16;i++){const crop=new THREE.Mesh(new THREE.ConeGeometry(.13,.75,5),mat(0x83a83e));crop.position.set(-14+(i%4)*.65,.0,-i*7-8);scene.add(crop);const crop2=crop.clone();crop2.position.x=14-(i%4)*.65;scene.add(crop2)}
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.55,32,24),mat(0x20c8f5,.22,.45));ball.castShadow=true;ball.position.set(0,.55,3);scene.add(ball);
 const stripe=new THREE.Mesh(new THREE.TorusGeometry(.555,.035,8,48),white);stripe.rotation.x=Math.PI/2;ball.add(stripe);
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(.48,24),new THREE.MeshBasicMaterial({color:0x06252b,transparent:true,opacity:.28}));shadow.rotation.x=-Math.PI/2;shadow.position.set(0,-.29,3);scene.add(shadow);
-const obstacles=[];function addObstacle(type,x,z){let obj;if(type==='block'){obj=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.1,1),red);obj.position.set(x,.55,z)}else if(type==='bar'){obj=new THREE.Group();const bar=new THREE.Mesh(new THREE.BoxGeometry(2.9,.22,.25),gold);bar.castShadow=true;obj.add(bar);obj.position.set(x,.85,z);obj.userData.spin=true}else{obj=new THREE.Mesh(new THREE.BoxGeometry(1.45,.3,1.1),wood);obj.position.set(x,.1,z);obj.userData.gap=true}obj.castShadow=true;obj.receiveShadow=true;scene.add(obj);obstacles.push(obj)}
-for(let i=0;i<28;i++){const z=-12-i*5.2;const lane=[-2,0,2][Math.floor(Math.random()*3)];addObstacle(i%5===2?'bar':i%7===4?'gap':'block',lane,z);if(i%4===0)addObstacle('block',lane===0?2:0,z-1.5)}
-// decorative distant hills
-for(let i=0;i<15;i++){const h=new THREE.Mesh(new THREE.ConeGeometry(3+Math.random()*3,5+Math.random()*6,7),mat(i%2?0x479b65:0x367f58));h.position.set((i%2?1:-1)*(15+Math.random()*9),1,-i*11-12);scene.add(h)}
+const obstacles=[];
+function makeBus(x,z){
+ const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(2.05,1.65,4.3),busBlue);body.position.y=1.02;g.add(body);
+ const lower=new THREE.Mesh(new THREE.BoxGeometry(2.08,.38,4.32),busRed);lower.position.set(0,.48,0);g.add(lower);
+ const front=new THREE.Mesh(new THREE.BoxGeometry(1.8,.58,.08),white);front.position.set(0,1.45,2.17);g.add(front);
+ for(const side of [-1,1])for(let j=0;j<4;j++){const win=new THREE.Mesh(new THREE.BoxGeometry(.035,.58,.72),mat(0x9ed7e5,.22));win.position.set(side*1.04,1.28,-1.35+j*.88);g.add(win)}
+ const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.65,.62,.04),mat(0x8fc9d9,.2));windshield.position.set(0,1.43,2.19);g.add(windshield);
+ for(const side of [-1,1])for(const zz of [-1.45,1.45]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,14),black);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.04,.38,zz);g.add(wheel)}
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(1.1,.22,.05),yellow);sign.position.set(0,1.92,2.19);g.add(sign);
+ g.position.set(x,0,z);g.userData.kind='vehicle';g.userData.hit=.98;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);obstacles.push(g);
+}
+function makeBike(x,z){
+ const g=new THREE.Group();const frame=new THREE.Mesh(new THREE.BoxGeometry(.28,.36,1.15),busRed);frame.position.y=.72;g.add(frame);
+ for(const zz of [-.48,.48]){const wheel=new THREE.Mesh(new THREE.TorusGeometry(.28,.065,8,16),black);wheel.rotation.y=Math.PI/2;wheel.position.set(0,.3,zz);g.add(wheel)}
+ const tank=new THREE.Mesh(new THREE.SphereGeometry(.27,10,8),busBlue);tank.scale.set(.75,.65,1.1);tank.position.set(0,.9,-.05);g.add(tank);
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,.48),black);seat.position.set(0,1.08,-.4);g.add(seat);
+ const rider=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(0x8a4c2c));rider.position.set(0,1.42,-.22);g.add(rider);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),yellow);helmet.position.set(0,1.63,-.22);g.add(helmet);
+ const handle=new THREE.Mesh(new THREE.BoxGeometry(.75,.07,.08),black);handle.position.set(0,1.08,.48);g.add(handle);
+ g.position.set(x,0,z);g.userData.kind='vehicle';g.userData.hit=.62;g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g);obstacles.push(g);
+}
+for(let i=0;i<18;i++){const z=-18-i*7.2;const lane=[-2.15,0,2.15][Math.floor(Math.random()*3)];if(i%3===0)makeBus(lane,z);else makeBike(lane,z)}
 let running=false,paused=false,dead=false,laneX=0,vy=0,onGround=true,score=0,distance=0,speed=13,last=0,swipeStart=null,checkpoint=0;
 const $=s=>document.querySelector(s);const start=$('#start'),over=$('#over'),controls=$('#controls'),pauseBtn=$('#pause');
 function jump(){if(!running||paused||dead)return;if(onGround){vy=8.5;onGround=false}}
@@ -54,7 +89,7 @@ renderer.domElement.addEventListener('pointerup',e=>{if(!swipeStart||swipeStart.
 renderer.domElement.addEventListener('pointercancel',()=>swipeStart=null);
 const clock=new THREE.Clock();
 function update(dt){if(!running||paused)return;distance+=speed*dt;score=Math.floor(distance*10);$('#score').textContent=String(score).padStart(4,'0');$('#distance').textContent=Math.floor(distance)+' m';$('#bar').style.width=(distance%500)/5+'%';ball.position.x=THREE.MathUtils.damp(ball.position.x,laneX,9,dt);vy-=19*dt;ball.position.y+=vy*dt;if(ball.position.y<=.55){ball.position.y=.55;vy=0;onGround=true}ball.rotation.x-=speed*dt/0.55;ball.rotation.z=-(ball.position.x-laneX)*.04;shadow.position.x=ball.position.x;shadow.material.opacity=THREE.MathUtils.clamp(1-(ball.position.y-.55)*.22,.08,.28);
-for(const o of obstacles){o.position.z+=speed*dt;if(o.userData.spin)o.rotation.z+=dt*2.2;if(o.position.z>7){o.position.z-=145;const lanes=[-2,0,2];o.position.x=lanes[Math.floor(Math.random()*3)]}if(Math.abs(o.position.z-3)<.78&&Math.abs(o.position.x-ball.position.x)<(o.userData.gap?.85:.88)){if(o.userData.gap){if(ball.position.y<1.1)finish()}else if(ball.position.y<1.42)finish()}}
+for(const o of obstacles){o.position.z+=speed*dt;if(o.position.z>9){o.position.z-=145;const lanes=[-2.15,0,2.15];o.position.x=lanes[Math.floor(Math.random()*3)]}if(Math.abs(o.position.z-3)<1.35&&Math.abs(o.position.x-ball.position.x)<(o.userData.hit||.85)){finish()}}
 camera.position.x=THREE.MathUtils.damp(camera.position.x,ball.position.x*.22,3,dt);camera.lookAt(ball.position.x*.15,1,-4);
 }
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}loop();
